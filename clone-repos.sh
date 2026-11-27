@@ -11,6 +11,7 @@ repos=(
   HPC-course-C-
   summerschool-csc-hpc
   tiny-gpu
+  tiny-cuda-nn
 )
 for repo in "${repos[@]}"; do
   dest="$root/$repo"
