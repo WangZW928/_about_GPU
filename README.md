@@ -1,8 +1,8 @@
 # _about_GPU
 
-CUDA 编程与性能优化学习导航：把入门练习、并行算法、硬件机制实验和算子优化放在同一个工作目录中，按问题逐步深入。
+GPU 学习导航：以 CUDA 编程与性能优化为主线，把入门练习、并行算法、硬件机制实验和算子优化放在同一个工作目录中，并用 tiny-gpu 拓展硬件架构与仿真学习。
 
-这里整理 7 个仓库的用途与建议学习顺序。它们各自保留独立的 Git 历史；本项目只维护导航、克隆脚本和忽略规则，不复制提交这些仓库的源码，也不使用 submodule。
+这里整理 8 个仓库的用途与建议学习顺序。它们各自保留独立的 Git 历史；本项目只维护导航、克隆脚本和忽略规则，不复制提交这些仓库的源码，也不使用 submodule。
 
 ## 仓库用途
 
@@ -17,16 +17,18 @@ CUDA 编程与性能优化学习导航：把入门练习、并行算法、硬件
 | [Programming-Massively-Parallel-Processors](https://github.com/WangZW928/Programming-Massively-Parallel-Processors) | 围绕同名教材的章节材料、练习与代码，以及基于 NvBench 的性能实验。[^5] | 用于系统建立线程映射、数据局部性、reduction、scan、卷积、直方图等并行算法知识 |
 | [HPC-course-C-](https://github.com/WangZW928/HPC-course-C-) | 中文高性能并行编程课程，涵盖现代 C++、编译优化、多线程、OpenMP/TBB、访存、GPU 与并行算法。[^6] | C++ 或并行基础薄弱时先补相关章节；已有基础可直接选读访存、GPU 和并行算法部分 |
 | [summerschool-csc-hpc](https://github.com/WangZW928/summerschool-csc-hpc) | CSC HPC 暑校材料，包含 MPI、并行 I/O、MPI/OpenMP 混合编程，以及 OpenMP GPU offload 和 HIP。[^7] | CUDA 基础稳定后，用同一类问题比较不同编程模型，并拓展到集群与异构计算 |
+| [tiny-gpu](https://github.com/WangZW928/tiny-gpu) | 用 Verilog/SystemVerilog 实现的教学迷你 GPU，包含架构与 ISA 说明、矩阵加法/乘法 kernel、仿真与执行轨迹。[^8] | CUDA 入门后作为硬件拓展分支，追踪线程分发、指令执行与访存；它是简化模型，不是 NVIDIA GPU 的复刻 |
 
 ## 推荐学习顺序
 
-不建议把 7 个仓库机械地从头读到尾。主线是先写对程序，再理解并行算法，接着用性能证据解释瓶颈，最后进入复杂算子；官方示例在各阶段按需查阅。
+不建议把 8 个仓库机械地从头读到尾。主线是先写对程序，再理解并行算法，接着用性能证据解释瓶颈，最后进入复杂算子；官方示例在各阶段按需查阅。tiny-gpu 在 CUDA 入门后即可作为独立硬件分支展开，不要求先完成算子优化，也不作为后续 CUDA 学习的必修前置。
 
 ```mermaid
 flowchart TD
     accTitle: CUDA learning path overview
-    accDescr: 有需要时先补 C++ 与并行基础，再完成 CUDA 入门、并行算法、性能实验和算子优化；官方示例随程查阅，最后拓展 HIP 与 OpenMP。
+    accDescr: 有需要时先补 C++ 与并行基础，再完成 CUDA 入门、并行算法、性能实验和算子优化；官方示例随程查阅，另设 tiny-gpu 硬件仿真和 HIP/OpenMP 拓展分支。
     hpc_course["HPC-course-C-：按需补基础"] --> csc_cuda["csc-CUDA-c：入门练习"]
+    csc_cuda -.-> tiny_gpu["tiny-gpu：硬件架构与仿真（可选）"]
     csc_cuda --> pmpp["Programming-Massively-Parallel-Processors：并行算法"]
     pmpp --> experiments["A-simply-CUDA-tutorial：性能实验"]
     experiments --> leetcuda["LeetCUDA：算子优化"]
@@ -69,6 +71,14 @@ flowchart TD
 
 使用 summerschool-csc-hpc 的 GPU OpenMP 与 HIP 材料，对照 CUDA 理解执行映射和数据移动；需要多进程与多节点时，再进入 MPI、混合并行与并行 I/O。它是 HPC 拓展分支，不是学习 LeetCUDA 的前置条件。
 
+### 可选分支：用 tiny-gpu 观察硬件执行
+
+完成 CUDA 入门后，如果想理解线程如何被分发、指令如何执行以及访存如何协调，可以转入 tiny-gpu。先补数字逻辑、时序电路与 Verilog/SystemVerilog 基础，再按“架构说明 → ISA → 矩阵加法 → 矩阵乘法 → 仿真轨迹”的顺序阅读。[^8]
+
+学习时重点追踪一次 kernel 从启动到完成经过哪些模块，以及各模块的状态与数据如何变化。它使用自己的简化 ISA 和执行模型，不直接运行 CUDA 程序；从中理解的通用机制需要与现代 GPU 的具体实现区分。
+
+阶段检查：在配置好该项目仿真工具链后运行矩阵加法/乘法测试，结合执行轨迹解释线程分发、取指执行和访存过程。此处是建议练习，本导航项目未在本次更新中运行仿真。
+
 ## 获取本地工作目录
 
 ```bash
@@ -77,7 +87,7 @@ cd _about_GPU
 bash clone-repos.sh
 ```
 
-[clone-repos.sh](./clone-repos.sh) 将 7 个仓库克隆到本项目根目录，保留完整 Git 历史，不自动安装依赖或运行代码。再次执行时跳过已有独立仓库，不拉取更新、不覆盖本地修改；若同名路径不是独立 Git 仓库，则报错停止。
+[clone-repos.sh](./clone-repos.sh) 将 8 个仓库克隆到本项目根目录，保留完整 Git 历史，不自动安装依赖或运行代码。再次执行时跳过已有独立仓库，不拉取更新、不覆盖本地修改；若同名路径不是独立 Git 仓库，则报错停止。
 
 本地结构如下；这些子仓库目录只存在于本地，不随父项目发布：
 
@@ -92,10 +102,11 @@ _about_GPU/
 ├── LeetCUDA/
 ├── Programming-Massively-Parallel-Processors/
 ├── HPC-course-C-/
-└── summerschool-csc-hpc/
+├── summerschool-csc-hpc/
+└── tiny-gpu/
 ```
 
-运行 CUDA 示例通常需要 NVIDIA GPU、驱动、CUDA Toolkit，以及相应 C/C++ 编译器和构建工具。LeetCUDA、NCCL、HIP 和 OpenMP offload 的具体依赖分别以各仓库说明为准；这 7 个项目没有统一的构建环境。
+运行 CUDA 示例通常需要 NVIDIA GPU、驱动、CUDA Toolkit，以及相应 C/C++ 编译器和构建工具。LeetCUDA、NCCL、HIP 和 OpenMP offload 的具体依赖分别以各仓库说明为准；tiny-gpu 走 HDL 仿真工具链，不以 NVIDIA GPU 或 CUDA Toolkit 为前提，具体工具与兼容版本以其构建配置为准。这 8 个项目没有统一的构建环境。
 
 部分项目另有 Git submodule 依赖，克隆脚本不自动递归获取。确有需要时，在相应子仓库中检查配置后执行：
 
@@ -134,3 +145,4 @@ git diff --cached --stat
 [^5]: Programming-Massively-Parallel-Processors README：https://github.com/WangZW928/Programming-Massively-Parallel-Processors#readme
 [^6]: HPC-course-C- README：https://github.com/WangZW928/HPC-course-C-#readme
 [^7]: CSC HPC Summer School README：https://github.com/WangZW928/summerschool-csc-hpc#readme
+[^8]: tiny-gpu README（架构、ISA、kernel 与仿真）：https://github.com/WangZW928/tiny-gpu#readme

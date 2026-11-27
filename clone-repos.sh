@@ -10,6 +10,7 @@ repos=(
   Programming-Massively-Parallel-Processors
   HPC-course-C-
   summerschool-csc-hpc
+  tiny-gpu
 )
 for repo in "${repos[@]}"; do
   dest="$root/$repo"
