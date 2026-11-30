@@ -4,12 +4,9 @@ set -euo pipefail
 root="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repos=(
   A-simply-CUDA-tutorial
-  csc-CUDA-c
   cuda-samples
   LeetCUDA
   Programming-Massively-Parallel-Processors
-  HPC-course-C-
-  summerschool-csc-hpc
   tiny-gpu
   tiny-cuda-nn
 )
